@@ -3,9 +3,9 @@
 # Contributor: Thomas Baechler <thomas@archlinux.org>
 # Contributor: James Rayner <iphitus@gmail.com>
 
-_pkgbasename=nvidia-470xx-utils-debian-based
 
-pkgbase="lib32-${_pkgbasename}"
+_pkgbasename=nvidia-470xx-utils
+pkgbase="lib32-${_pkgbasename}-debian-based"
 pkgname=(
     'lib32-nvidia-470xx-utils-debian-based'
     'lib32-opencl-nvidia-470xx-debian-based'
@@ -200,5 +200,5 @@ package_lib32-nvidia-470xx-utils-debian-based() {
     install -d "${pkgdir}/usr/share/licenses"
 
     ln -s "${_pkgbasename}" \
-        "${pkgdir}/usr/share/licenses/${pkgname}"
+        "${pkgdir}/usr/share/licenses/lib32-nvidia-470xx-utils"
 }
