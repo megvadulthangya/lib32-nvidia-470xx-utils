@@ -1,9 +1,7 @@
-# Maintainer: Philip Müller <philm@manjaro.org>
-# Maintainer: Mark Wagie <mark at manjaro dot org>
-# Contributor: Bernhard Landauer <bernhard@manjaro.org>
-# Contributor: Jonathon Fernyhough
+# Maintainer:  Jonathon Fernyhough <jonathon+m2x+dev>
 # Contributor: Sven-Hendrik Haase <svenstaro@gmail.com>
 # Contributor: Thomas Baechler <thomas@archlinux.org>
+# Contributor: James Rayner <iphitus@gmail.com>
 
 _pkgbasename=nvidia-470xx-utils
 pkgbase=lib32-$_pkgbasename
@@ -12,12 +10,12 @@ pkgver=470.256.02
 pkgrel=1
 arch=('x86_64')
 url="http://www.nvidia.com/"
+#makedepends=('nvidia-libgl')  # To avoid conflict during installation in the build chroot
 license=('custom')
 options=('!strip')
-_pkg="NVIDIA-Linux-${arch}-${pkgver}"
-durl="https://us.download.nvidia.com/XFree86/Linux-x86_64/${pkgver}"
-source=("${durl}/NVIDIA-Linux-x86_64-${pkgver}.run")
-sha256sums=('d6451862deb695bb0447f3b7cd6268f73e81168c10e2c10597ff3fa01349b1de')
+_pkg="NVIDIA-Linux-x86_64-${pkgver}"
+source=("https://us.download.nvidia.com/XFree86/Linux-x86_64/${pkgver}/${_pkg}.run")
+sha512sums=('a837946dd24d7945c1962a695f1f31965f3ceb6927f52cd08fd51b8db138b7a888bbeab69243f5c8468a7bd7ccd47f5dbdb48a1ca81264866c1ebb7d88628f88')
 
 create_links() {
     # create soname links
@@ -36,9 +34,9 @@ build() {
 package_lib32-opencl-nvidia-470xx() {
     pkgdesc="OpenCL implemention for NVIDIA (32-bit)"
     depends=('lib32-zlib' 'lib32-gcc-libs')
-    optdepends=('opencl-headers: headers necessary for OpenCL development')
-    provides=('lib32-opencl-driver' "lib32-opencl-nvidia=${pkgver}")
     conflicts=('lib32-opencl-nvidia')
+    optdepends=('opencl-headers: headers necessary for OpenCL development')
+    provides=('lib32-opencl-driver' 'lib32-opencl-nvidia')
 
     cd "${_pkg}"/32
 
@@ -54,19 +52,12 @@ package_lib32-opencl-nvidia-470xx() {
 
 package_lib32-nvidia-470xx-utils() {
     pkgdesc="NVIDIA drivers utilities (32-bit)"
-    depends=('lib32-zlib' 'lib32-gcc-libs' 'lib32-libglvnd' "nvidia-470xx-utils=${pkgver}")
+    depends=('lib32-zlib' 'lib32-gcc-libs' 'lib32-libglvnd' 'nvidia-470xx-utils')
     optdepends=('lib32-opencl-nvidia-470xx')
-    provides=('lib32-vulkan-driver' 'lib32-opengl-driver' 'lib32-nvidia-libgl' "lib32-nvidia-utils=${pkgver}")
     conflicts=('lib32-nvidia-libgl' 'lib32-nvidia-utils')
-    install="${pkgname}.install"
+    provides=('lib32-vulkan-driver' 'lib32-opengl-driver' 'lib32-nvidia-470xx-libgl' 'lib32-nvidia-utils')
 
-    cd "${_pkg}"
-
-    # wine nvngx lib
-    install -D -m755 "_nvngx.dll" -t "${pkgdir}/usr/lib32/nvidia/wine"
-    install -D -m755 "nvngx.dll" -t "${pkgdir}/usr/lib32/nvidia/wine"
-
-    cd "../${_pkg}"/32
+    cd "${_pkg}"/32
 
     # Check http://us.download.nvidia.com/XFree86/Linux-x86_64/${pkgver}/README/installedcomponents.html
     # for hints on what needs to be installed where.
